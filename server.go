@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"time"
 )
 
 // Handler 返回 REST 风格的 KV 接口路由，便于测试和独立挂载：
@@ -82,7 +83,12 @@ func (e *Engine) Handler() http.Handler {
 // startServer 启动 HTTP 服务并阻塞监听。
 func startServer(eng *Engine, addr string) error {
 	fmt.Printf("HTTP 服务监听 %s\n", addr)
-	return http.ListenAndServe(addr, eng.Handler())
+	srv := &http.Server{
+		Addr:              addr,
+		Handler:           eng.Handler(),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+	return srv.ListenAndServe()
 }
 
 func writeJSON(w http.ResponseWriter, v interface{}) {
